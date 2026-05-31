@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useFavourites } from "../context/FavouritesContext";
 
+// Вынесено ЗА пределы компонента — не пересоздаётся при каждом рендере
 const products = [
   {
     id: 1,
@@ -48,85 +49,95 @@ const products = [
   },
 ];
 
+// Отдельный мемоизированный компонент карточки
+const ProductCard = React.memo(function ProductCard({
+  product,
+  onOpen,
+  onAddToCart,
+  onToggleFavourite,
+  favourite,
+}) {
+  return (
+    <article
+      style={styles.card}
+      onClick={() => onOpen(product.id)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") onOpen(product.id);
+      }}
+    >
+      <img src={product.image} alt={product.title} style={styles.image} />
+      <h2 style={styles.title}>{product.title}</h2>
+      <p style={styles.description}>{product.description}</p>
+      <p style={styles.price}>{product.price} ₽</p>
+
+      <button
+        type="button"
+        style={styles.button}
+        onClick={(event) => onAddToCart(event, product)}
+      >
+        В корзину
+      </button>
+
+      <button
+        type="button"
+        style={{
+          ...styles.favouriteButton,
+          backgroundColor: favourite ? "#16a34a" : "#334155",
+        }}
+        onClick={(event) => onToggleFavourite(event, product)}
+      >
+        {favourite ? "В избранном" : "В избранное"}
+      </button>
+    </article>
+  );
+});
+
 function Home() {
   const navigate = useNavigate();
   const { addToCart } = useCart();
-  const { addToFavourites, removeFromFavourites, isFavourite } =
-    useFavourites();
+  const { addToFavourites, removeFromFavourites, isFavourite } = useFavourites();
 
-  const openProduct = (id) => {
+  // useCallback — функции не пересоздаются при каждом рендере
+  const openProduct = useCallback((id) => {
     navigate("/product/" + id);
-  };
+  }, [navigate]);
 
-  const handleAddToCart = (event, product) => {
+  const handleAddToCart = useCallback((event, product) => {
     event.stopPropagation();
     addToCart(product);
-  };
+  }, [addToCart]);
 
-  const handleToggleFavourites = (event, product) => {
+  const handleToggleFavourites = useCallback((event, product) => {
     event.stopPropagation();
-
     if (isFavourite(product.id)) {
       removeFromFavourites(product.id);
     } else {
       addToFavourites(product);
     }
-  };
+  }, [isFavourite, removeFromFavourites, addToFavourites]);
+
+  // useMemo — список карточек не пересчитывается без нужды
+  const productCards = useMemo(() =>
+    products.map((product) => (
+      <ProductCard
+        key={product.id}
+        product={product}
+        onOpen={openProduct}
+        onAddToCart={handleAddToCart}
+        onToggleFavourite={handleToggleFavourites}
+        favourite={isFavourite(product.id)}
+      />
+    )),
+    [openProduct, handleAddToCart, handleToggleFavourites, isFavourite]
+  );
 
   return (
     <main style={styles.container}>
       <h1 style={styles.heading}>Каталог товаров</h1>
-
       <div style={styles.grid}>
-        {products.map((product) => {
-          const favourite = isFavourite(product.id);
-
-          return (
-            <article
-              key={product.id}
-              style={styles.card}
-              onClick={() => openProduct(product.id)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  openProduct(product.id);
-                }
-              }}
-            >
-              <img
-                src={product.image}
-                alt={product.title}
-                style={styles.image}
-              />
-
-              <h2 style={styles.title}>{product.title}</h2>
-
-              <p style={styles.description}>{product.description}</p>
-
-              <p style={styles.price}>{product.price} ₽</p>
-
-              <button
-                type="button"
-                style={styles.button}
-                onClick={(event) => handleAddToCart(event, product)}
-              >
-                В корзину
-              </button>
-
-              <button
-                type="button"
-                style={{
-                  ...styles.favouriteButton,
-                  backgroundColor: favourite ? "#16a34a" : "#334155",
-                }}
-                onClick={(event) => handleToggleFavourites(event, product)}
-              >
-                {favourite ? "В избранном" : "В избранное"}
-              </button>
-            </article>
-          );
-        })}
+        {productCards}
       </div>
     </main>
   );
