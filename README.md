@@ -1,70 +1,105 @@
-# Getting Started with Create React App
+# 🛍️ MyShop — React PWA
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Учебный проект по теме: **Экосистема React приложения. Безопасность в браузере, Cookie, LocalStorage, CORS, XSRF и Progressive Web App**
 
-## Available Scripts
+Преподаватель: Марк Садыков
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## 🚀 Как запустить
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+npm install
+npm start
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Для проверки PWA и Service Worker:
 
-### `npm test`
+npm run build
+npx serve -s build
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Открыть в браузере: http://localhost:3000
 
-### `npm run build`
+---
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## 🔑 Тестовые данные для входа
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Email: user@test.com
+Пароль: 123456
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+---
 
-### `npm run eject`
+## ✅ Реализованный функционал
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Задание 1 — Авторизация
+- Форма входа с полями email и пароль
+- Валидация: email в корректном формате, пароль не менее 6 символов
+- Mock API для авторизации (имитация POST-запроса к серверу)
+- JWT-токен сохраняется в localStorage
+- Защита всех маршрутов через ProtectedRoute
+- Редирект на /login при отсутствии токена
+- Кнопка «Выйти» очищает токен и перенаправляет на /login
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### Задание 2 — Service Worker
+- Файл public/service-worker.js с тремя событиями:
+  - install — кеширование основных ресурсов
+  - fetch — стратегия Network First с фолбэком на кеш
+  - activate — очистка устаревших версий кеша
+- Офлайн-режим: приложение загружается из кеша без интернета
+- Кеширование внешних API-запросов
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### Задание 3 — Индикаторы
+- Имя пользователя в шапке после входа
+- Кнопка «Войти» если пользователь не авторизован
+- Индикатор статуса сети (зелёный — онлайн, красный — офлайн)
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+---
 
-## Learn More
+## 🗂️ Структура проекта
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+src/
+├── api/
+│   └── authApi.js
+├── components/
+│   ├── Navbar.jsx
+│   ├── NetworkStatus.jsx
+│   ├── ProductCard.jsx
+│   └── ProtectedRoute.jsx
+├── context/
+│   ├── CartContext.jsx
+│   └── FavouritesContext.jsx
+├── hooks/
+│   └── useNetworkStatus.js
+├── pages/
+│   ├── Cart.jsx
+│   ├── Favourites.jsx
+│   ├── Home.jsx
+│   ├── LoginPage.jsx
+│   └── ProductDetail.jsx
+├── utils/
+│   └── auth.js
+├── App.js
+└── index.js
+public/
+└── service-worker.js
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+---
 
-### Code Splitting
+## 🔒 Безопасность
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+В проекте используется localStorage для хранения токена — это учебная демонстрация.
 
-### Analyzing the Bundle Size
+В production-приложениях важно учитывать:
+- localStorage уязвим при XSS-атаках
+- HttpOnly cookie защищает токен от чтения JavaScript-кодом
+- SameSite cookie снижает риск CSRF-атак
+- CORS настраивается на стороне сервера
+- JWT должен проверяться сервером, а не только клиентом
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+---
 
-### Making a Progressive Web App
+## 🛠️ Технологии
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- React 18
+- React Router v6
+- Service Worker API
+- localStorage / JWT
+- PWA (Progressive Web App)

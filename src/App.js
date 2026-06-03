@@ -1,7 +1,10 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { CartProvider } from "./context/CartContext.jsx";
 import { FavouritesProvider } from "./context/FavouritesContext.jsx";
 import Navbar from "./components/Navbar.jsx";
+import NetworkStatus from "./components/NetworkStatus.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
 import { lazy, Suspense } from "react";
 
 import "./App.css";
@@ -17,15 +20,43 @@ function App() {
     <BrowserRouter>
       <CartProvider>
         <FavouritesProvider>
+
+          {/* Navbar — шапка с индикатором авторизации */}
           <Navbar />
+
+          {/* Индикатор статуса сети */}
+          <NetworkStatus />
 
           {/* Suspense показывает заглушку пока страница загружается */}
           <Suspense fallback={<div style={styles.loading}>Загрузка...</div>}>
             <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/cart" element={<Cart />} />
-              <Route path="/favourites" element={<Favourites />} />
-              <Route path="/product/:id" element={<ProductDetail />} />
+              {/* Открытый маршрут — страница входа */}
+              <Route path="/login" element={<LoginPage />} />
+
+              {/* Защищённые маршруты */}
+              <Route path="/" element={
+                <ProtectedRoute>
+                  <Home />
+                </ProtectedRoute>
+              } />
+              <Route path="/cart" element={
+                <ProtectedRoute>
+                  <Cart />
+                </ProtectedRoute>
+              } />
+              <Route path="/favourites" element={
+                <ProtectedRoute>
+                  <Favourites />
+                </ProtectedRoute>
+              } />
+              <Route path="/product/:id" element={
+                <ProtectedRoute>
+                  <ProductDetail />
+                </ProtectedRoute>
+              } />
+
+              {/* Любой неизвестный маршрут → на главную */}
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
 

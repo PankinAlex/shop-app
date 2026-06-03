@@ -1,10 +1,14 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { useFavourites } from '../context/FavouritesContext';
 
 function ProductCard({ product }) {
   const { addToCart } = useCart();
+  const { toggleFavourite, isFavourite } = useFavourites();
   const navigate = useNavigate();
+
+  const favourite = isFavourite(product.id);
 
   return (
     <div style={styles.card}>
@@ -23,6 +27,15 @@ function ProductCard({ product }) {
       <p style={styles.price}>{product.price} ₽</p>
       <button style={styles.btn} onClick={() => addToCart(product)}>
         🛒 В корзину
+      </button>
+      <button
+        style={{
+          ...styles.btn,
+          backgroundColor: favourite ? '#c0392b' : '#0f3460',
+        }}
+        onClick={() => toggleFavourite(product)}
+      >
+        {favourite ? '❤️ В избранном' : '🤍 В избранное'}
       </button>
     </div>
   );
